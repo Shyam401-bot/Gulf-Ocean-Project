@@ -81,6 +81,24 @@ report 50202 "Sales Order Report"
             end;
         }
     }
+    requestpage
+    {
+        layout
+        {
+            area(Content)
+            {
+                group(Filter)
+                {
+                    field("No."; "No.")
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Return Order No.';
+                        TableRelation = "Sales Header"."No." where("Document Type" = const("Order"));
+                    }
+                }
+            }
+        }
+    }
 
 
     var
@@ -92,6 +110,7 @@ report 50202 "Sales Order Report"
         User: Record User;
         UserName: Code[50];
         SalesMan: Record "Salesperson/Purchaser";
+        "No.": Code[20];
 
 
     procedure GetUserNameFromSecurityId(UserSecurityID: Guid): Code[50]

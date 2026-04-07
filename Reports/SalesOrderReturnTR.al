@@ -1,16 +1,17 @@
-report 50203 "Sales Order Return"
+report 50207 "SalesOrderReturn"
 {
     UsageCategory = ReportsAndAnalysis;
     ApplicationArea = All;
     Caption = 'Sales Order Return';
     DefaultLayout = RDLC;
     EnableHyperlinks = true;
-    RDLCLayout = 'SalesOrderReturn.rdl';
+    RDLCLayout = 'SalesOrderReturnNew.rdl';
 
     dataset
     {
-        dataitem("Sales Cr.Memo Header"; "Sales Cr.Memo Header")
+        dataitem("Sales Header"; "Sales Header")
         {
+            DataItemTableView = sorting("Document Type", "No.") where("Document Type" = const("Return Order"));
             RequestFilterFields = "No.";
             column(SelltoCustomerName_SalesHeader; "Sell-to Customer Name") { }
             column(SelltoPostCode_SalesHeader; "Sell-to Post Code") { }
@@ -36,10 +37,11 @@ report 50203 "Sales Order Return"
             column(AmountInWords; AmountInWords) { }
             column(VAT_Amount; "VAT Amount") { }
 
-            dataitem("Sales Cr.Memo Line"; "Sales Cr.Memo Line")
+            dataitem("Sales Line"; "Sales Line")
             {
-                DataItemLink = "Document No." = field("No.");
-                DataItemLinkReference = "Sales Cr.Memo Header";
+                DataItemLink = "Document Type" = field("Document Type"), "Document No." = field("No.");
+                DataItemLinkReference = "Sales Header";
+                DataItemTableView = sorting("Document Type", "Document No.", "Line No.");
                 column(UnitPrice_SalesLine; "Unit Price") { }
                 column(UnitofMeasure_SalesLine; "Unit of Measure") { }
                 column(DocumentNo_SalesLine; "Document No.") { }
@@ -66,18 +68,21 @@ report 50203 "Sales Order Return"
             }
             trigger OnAfterGetRecord()
             var
-                SalesLine: Record "Sales Cr.Memo Line";
+                SalesLine: Record "Sales Line";
             begin
                 TotalLineAmount := 0;
                 "Total Amount" := 0;
-                if Reason.Get("Reason Code") then;
+                if Reason.Get("Reason Code") then begin
+
+                end;
                 SalesLine.Reset();
 
                 if Location.get("Location Code") then
                     LocationName := Location.Name
                 else
                     LocationName := '';
-                SalesLine.SetRange("Document No.", "Sales Cr.Memo Header"."No.");
+                SalesLine.SetRange("Document No.", "Sales Header"."No.");
+                SalesLine.SetRange("Document Type", "Sales Header"."Document Type");
                 SrNo := 0;
 
                 if SalesLine.IsEmpty() then
@@ -97,6 +102,25 @@ report 50203 "Sales Order Return"
         }
     }
 
+    requestpage
+    {
+        layout
+        {
+            area(Content)
+            {
+                group(Filter)
+                {
+                    field("No."; "No.")
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Return Order No.';
+                        TableRelation = "Sales Header"."No." where("Document Type" = const("Return Order"));
+                    }
+                }
+            }
+        }
+    }
+
     var
         CompanyInformation: Record "Company Information";
         SrNo: Integer;
@@ -110,6 +134,8 @@ report 50203 "Sales Order Return"
         Reason: Record "Reason Code";
         NoText: array[2] of Text[80];
         AmountInWords: Text;
+        "No.": Code[20];
+
 
 
         "VAT Amount": Decimal;

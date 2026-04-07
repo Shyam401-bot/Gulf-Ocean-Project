@@ -37,6 +37,7 @@ report 50201 "Purchase Order Report"
             column(VendorPostCode; "Buy-from Post Code") { }
             column(ShiptoPhoneNo_PurchaseHeader; "Ship-to Phone No.") { }
             column(AmountInWords; AmountInWords) { }
+            // column(Total_Amount; "Total Amount") { }
 
 
 

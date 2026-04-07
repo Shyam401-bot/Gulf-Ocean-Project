@@ -51,7 +51,11 @@ report 50204 "Sales Quote Report"
             dataitem("Sales Line"; "Sales Line")
             {
                 DataItemLinkReference = "Sales Header";
-                DataItemLink = "Document No." = FIELD("No.");
+                // DataItemLink = "Document No." = FIELD("No.");
+                DataItemTableView = WHERE(Type = FILTER(Item));
+                DataItemLink =
+                "Document Type" = field("Document Type"),
+                "Document No." = field("No.");
 
                 column(CompanyInfo; CompanyInformation.Picture) { }
                 column(VATBaseAmount_SalesLine; "VAT Base Amount")
